@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>任務工作清單</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Task Trail</p>
+          <h1>任務工作清單</h1>
+          <p class="hero-text">
+            像隨手筆記一樣快速記錄每日工作與臨時安排，保留新增、修改、完成與刪除的完整時間軌跡。
+          </p>
+        </div>
+
+        <section class="summary-grid" aria-label="任務摘要">
+          <article class="summary-card">
+            <span class="summary-label">全部任務</span>
+            <strong id="totalCount">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">進行中</span>
+            <strong id="activeCount">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">已完成</span>
+            <strong id="completedCount">0</strong>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">今日新增</span>
+            <strong id="todayCount">0</strong>
+          </article>
+        </section>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel composer-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">快速紀錄</p>
+              <h2 id="formTitle">新增任務</h2>
+            </div>
+            <button id="cancelEditButton" class="ghost-button hidden" type="button">
+              取消編輯
+            </button>
+          </div>
+
+          <form id="taskForm" class="task-form">
+            <label class="field">
+              <span>任務標題</span>
+              <input
+                id="taskTitle"
+                name="title"
+                type="text"
+                maxlength="80"
+                placeholder="例如：整理客戶回覆、更新報表、安排會議"
+                required
+              />
+            </label>
+
+            <label class="field">
+              <span>備註內容</span>
+              <textarea
+                id="taskNote"
+                name="note"
+                rows="5"
+                maxlength="500"
+                placeholder="可補充細節、進度或提醒事項"
+              ></textarea>
+            </label>
+
+            <fieldset class="field attr-picker">
+              <legend>任務屬性</legend>
+              <div class="attr-grid">
+                <label class="attr-option">
+                  <input type="checkbox" name="taskAttributes" value="mon" />
+                  <span>週一</span>
+                </label>
+                <label class="attr-option">
+                  <input type="checkbox" name="taskAttributes" value="tue" />
+                  <span>週二</span>
+                </label>
+                <label class="attr-option">
+                  <input type="checkbox" name="taskAttributes" value="wed" />
+                  <span>週三</span>
+                </label>
+                <label class="attr-option">
+                  <input type="checkbox" name="taskAttributes" value="thu" />
+                  <span>週四</span>
+                </label>
+                <label class="attr-option">
+                  <input type="checkbox" name="taskAttributes" value="fri" />
+                  <span>週五</span>
+                </label>
+                <label class="attr-option">
+                  <input type="checkbox" name="taskAttributes" value="daily" checked />
+                  <span>每日</span>
+                </label>
+                <label class="attr-option">
+                  <input type="checkbox" name="taskAttributes" value="adhoc" />
+                  <span>臨時</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button id="submitButton" class="primary-button" type="submit">新增任務</button>
+              <p class="form-tip">系統會自動記錄新增時間、修改時間與完成時間。</p>
+            </div>
+          </form>
+        </aside>
+
+        <section class="content-stack">
+          <section class="panel">
+            <div class="panel-head filters-head">
+              <div>
+                <p class="panel-kicker">任務清單</p>
+                <h2>完整工作紀錄</h2>
+              </div>
+              <label class="search-field">
+                <span class="sr-only">搜尋任務</span>
+                <input id="searchInput" type="search" placeholder="搜尋標題或備註" />
+              </label>
+            </div>
+
+            <div class="toolbar">
+              <div class="chip-group" id="statusFilters" aria-label="任務狀態篩選">
+                <button class="chip active" type="button" data-filter-group="status" data-value="all">
+                  全部
+                </button>
+                <button class="chip" type="button" data-filter-group="status" data-value="active">
+                  進行中
+                </button>
+                <button class="chip" type="button" data-filter-group="status" data-value="completed">
+                  已完成
+                </button>
+                <button class="chip" type="button" data-filter-group="status" data-value="deleted">
+                  已刪除
+                </button>
+              </div>
+
+              <div class="chip-group" id="typeFilters" aria-label="任務屬性篩選">
+                <button class="chip active" type="button" data-filter-group="type" data-value="all">
+                  全部屬性
+                </button>
+                <button class="chip" type="button" data-filter-group="type" data-value="daily">
+                  每日
+                </button>
+                <button class="chip" type="button" data-filter-group="type" data-value="adhoc">
+                  臨時
+                </button>
+              </div>
+            </div>
+
+            <div id="taskList" class="task-list" aria-live="polite"></div>
+          </section>
+
+          <section class="panel timeline-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">工作軌跡</p>
+                <h2>歷程時間線</h2>
+              </div>
+            </div>
+            <div id="timeline" class="timeline" aria-live="polite"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="taskCardTemplate">
+      <article class="task-card">
+        <div class="task-card-main">
+          <label class="checkbox-wrap">
+            <input class="complete-checkbox" type="checkbox" />
+            <span class="checkbox-custom" aria-hidden="true"></span>
+          </label>
+
+          <div class="task-content">
+            <div class="task-head">
+              <div class="task-meta-row">
+                <div class="task-attr-list"></div>
+                <span class="task-status-badge"></span>
+              </div>
+              <h3 class="task-title"></h3>
+            </div>
+            <p class="task-note"></p>
+            <dl class="task-stamps"></dl>
+          </div>
+        </div>
+
+        <div class="task-actions">
+          <button class="secondary-button edit-button" type="button">編輯</button>
+          <button class="ghost-button delete-button" type="button">刪除</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="timelineItemTemplate">
+      <article class="timeline-item">
+        <div class="timeline-dot" aria-hidden="true"></div>
+        <div class="timeline-body">
+          <div class="timeline-head">
+            <span class="timeline-badge"></span>
+            <time class="timeline-time"></time>
+          </div>
+          <p class="timeline-title"></p>
+          <p class="timeline-detail"></p>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
